@@ -1,0 +1,27 @@
+{
+  "name": "記憶ザクラ",
+  "short_name": "記憶ザクラ",
+  "description": "間隔反復法（SM-2）で英単語を効率よく覚えるアプリ。東海道53宿場をテーマにした学習体験。",
+  "id": "/kioku-zakura/",
+  "start_url": "/kioku-zakura/",
+  "scope": "/kioku-zakura/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#FFB7C5",
+  "background_color": "#FFF8FA",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "/kioku-zakura/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/kioku-zakura/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
