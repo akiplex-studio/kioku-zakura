@@ -1,0 +1,797 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d64d8">
+<title>英語フレーズ練習</title>
+<style>
+:root{
+  --bg:#f4f5f7; --card:#ffffff; --fg:#15181e; --sub:#5f6674; --line:#e0e3e9;
+  --accent:#1d5fd0; --accent-fg:#ffffff; --chip:#e8eaef; --chip-fg:#3a4150;
+  --ok:#0f6b45; --ok-bg:#e3f4ec; --ng:#a52b22; --ng-bg:#fbe9e7;
+  --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#101318; --card:#191d24; --fg:#eceef2; --sub:#a2aab8; --line:#2b313b;
+    --accent:#4d8ef7; --accent-fg:#08101f; --chip:#262c36; --chip-fg:#cdd4df;
+    --ok:#5fd3a0; --ok-bg:#122b22; --ng:#ff8f83; --ng-bg:#2e1a18;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--fg);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  font-size:16px;line-height:1.6;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom));
+}
+button{font-family:inherit;font-size:16px;color:inherit;cursor:pointer}
+
+/* ---- header ---- */
+header{
+  position:sticky;top:0;z-index:20;background:var(--card);
+  border-bottom:1px solid var(--line);
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  display:flex;align-items:center;gap:10px;
+}
+h1{margin:0;font-size:17px;font-weight:700;flex:1}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{
+  border:0;background:transparent;color:var(--sub);
+  padding:0 12px;height:38px;font-size:14px;font-weight:600;
+}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+
+#notice{
+  margin:10px 14px 0;padding:10px 12px;border-radius:10px;
+  background:var(--ng-bg);color:var(--ng);font-size:14px;line-height:1.5;
+}
+
+/* ---- tag bar ---- */
+.tagbar{
+  display:flex;gap:8px;overflow-x:auto;padding:12px 14px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.tagbar::-webkit-scrollbar{display:none}
+.tagbar button{
+  flex:0 0 auto;border:0;background:var(--chip);color:var(--chip-fg);
+  height:40px;padding:0 16px;border-radius:20px;font-size:15px;font-weight:600;white-space:nowrap;
+}
+.tagbar button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+
+main{padding:0 14px}
+
+/* ---- list ---- */
+.search{
+  width:100%;height:48px;padding:0 14px;font-size:16px;
+  border:1px solid var(--line);border-radius:12px;
+  background:var(--card);color:var(--fg);margin-bottom:12px;
+}
+.count{font-size:13px;color:var(--sub);margin:0 2px 8px}
+.row{
+  display:flex;gap:10px;align-items:stretch;
+  background:var(--card);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:var(--shadow);
+}
+.row-main{flex:1;min-width:0}
+.row .ja{font-size:16px;font-weight:600}
+.row .en{font-size:18px;color:var(--accent);margin-top:2px;word-break:break-word}
+.row .meta{font-size:12px;color:var(--sub);margin-top:6px;display:flex;gap:10px;flex-wrap:wrap}
+.row .meta .on{color:var(--ok);font-weight:700}
+.row-actions{display:flex;align-items:center;gap:8px}
+.iconbtn{
+  width:52px;height:52px;border:1px solid var(--line);border-radius:12px;
+  background:var(--bg);font-size:22px;display:flex;align-items:center;justify-content:center;
+}
+.iconbtn[aria-pressed="true"]{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.empty{text-align:center;color:var(--sub);padding:48px 12px;font-size:15px}
+
+/* ---- practice ---- */
+/* 画面の高さいっぱいに広げ、ボタンを親指が届く下側に寄せる */
+#listen-play,#recall-play,#listen-done,#recall-done{
+  display:flex;flex-direction:column;
+  min-height:calc(100vh - 215px);
+  min-height:calc(100dvh - 215px);
+}
+#listen-play .card,#recall-play .card,#listen-done .card,#recall-done .card{flex:1 1 auto}
+.sessinfo{font-size:13px;color:var(--sub);margin:0 2px 10px;display:flex;justify-content:space-between}
+.card{
+  background:var(--card);border-radius:16px;box-shadow:var(--shadow);
+  padding:24px 18px;margin-bottom:14px;min-height:180px;
+  display:flex;flex-direction:column;justify-content:center;text-align:center;
+}
+.hint{font-size:14px;color:var(--sub)}
+.big-ja{font-size:22px;font-weight:700;line-height:1.5}
+.big-en{font-size:28px;font-weight:700;line-height:1.4;color:var(--accent);word-break:break-word}
+.card .sub-ja{font-size:17px;color:var(--sub);margin-top:12px}
+.card .divider{height:1px;background:var(--line);margin:16px 0}
+
+.btn{
+  width:100%;min-height:56px;border:0;border-radius:14px;
+  font-size:17px;font-weight:700;padding:10px 12px;margin-bottom:10px;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn-primary{background:var(--accent);color:var(--accent-fg)}
+.btn-sub{background:var(--card);color:var(--fg);border:1px solid var(--line)}
+.btn-ok{background:var(--ok-bg);color:var(--ok)}
+.btn-ng{background:var(--ng-bg);color:var(--ng)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two .btn{margin-bottom:10px}
+
+/* ---- bottom nav ---- */
+nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  background:var(--card);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:1fr 1fr 1fr;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+nav button{
+  border:0;background:transparent;color:var(--sub);
+  height:64px;font-size:13px;font-weight:600;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+}
+nav button .ic{font-size:21px;line-height:1}
+nav button[aria-pressed="true"]{color:var(--accent)}
+</style>
+
+<header>
+  <h1>英語フレーズ練習</h1>
+  <div class="seg" role="group" aria-label="読み上げ速度">
+    <button type="button" id="rate-slow" aria-pressed="false">ゆっくり</button>
+    <button type="button" id="rate-normal" aria-pressed="true">標準</button>
+  </div>
+</header>
+
+<p id="notice" hidden></p>
+
+<main>
+  <!-- ============ 一覧 ============ -->
+  <section id="view-list" class="view">
+    <div class="tagbar" data-tagbar="list"></div>
+    <input type="search" class="search" id="search" placeholder="日本語・英語で検索" autocomplete="off">
+    <p class="count" id="list-count"></p>
+    <div id="list"></div>
+  </section>
+
+  <!-- ============ リスニング ============ -->
+  <section id="view-listen" class="view" hidden>
+    <div class="tagbar" data-tagbar="listen"></div>
+    <div id="listen-play">
+      <p class="sessinfo"><span>音を聞いて意味がわかるか確かめます</span><span>のこり <b id="listen-left">0</b></span></p>
+      <div class="card">
+        <div id="listen-hint" class="hint">🔊 英語が流れます</div>
+        <div id="listen-answer" hidden>
+          <div class="big-en" id="listen-en"></div>
+          <div class="sub-ja" id="listen-ja"></div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-sub" id="listen-replay">🔊 もう一度聞く</button>
+      <div class="two" id="listen-q">
+        <button type="button" class="btn btn-ok" data-ans="ok">わかった</button>
+        <button type="button" class="btn btn-ng" data-ans="ng">わからない</button>
+      </div>
+      <button type="button" class="btn btn-primary" id="listen-next" hidden>次へ</button>
+    </div>
+    <div id="listen-done" hidden>
+      <div class="card"><div class="big-ja">おつかれさまでした 🎉</div><div class="hint" id="listen-summary"></div></div>
+      <button type="button" class="btn btn-primary" data-restart="listen">もう一度やる</button>
+    </div>
+    <div id="listen-empty" class="empty" hidden>このタグにカードがありません</div>
+  </section>
+
+  <!-- ============ 思い出す ============ -->
+  <section id="view-recall" class="view" hidden>
+    <div class="tagbar" data-tagbar="recall"></div>
+    <div id="recall-play">
+      <p class="sessinfo"><span>声に出して英語で言ってみましょう</span><span>のこり <b id="recall-left">0</b></span></p>
+      <div class="card">
+        <div class="big-ja" id="recall-ja"></div>
+        <div id="recall-answer" hidden>
+          <div class="divider"></div>
+          <div class="big-en" id="recall-en"></div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary" id="recall-reveal">答えを見る</button>
+      <button type="button" class="btn btn-sub" id="recall-replay" hidden>🔊 もう一度聞く</button>
+      <div class="two" id="recall-q" hidden>
+        <button type="button" class="btn btn-ok" data-ans="ok">言えた</button>
+        <button type="button" class="btn btn-ng" data-ans="ng">言えなかった</button>
+      </div>
+    </div>
+    <div id="recall-done" hidden>
+      <div class="card"><div class="big-ja">おつかれさまでした 🎉</div><div class="hint" id="recall-summary"></div></div>
+      <button type="button" class="btn btn-primary" data-restart="recall">もう一度やる</button>
+    </div>
+    <div id="recall-empty" class="empty" hidden>このタグにカードがありません</div>
+  </section>
+</main>
+
+<nav>
+  <button type="button" data-view="list" aria-pressed="true"><span class="ic">📋</span>一覧</button>
+  <button type="button" data-view="listen" aria-pressed="false"><span class="ic">👂</span>リスニング</button>
+  <button type="button" data-view="recall" aria-pressed="false"><span class="ic">💬</span>思い出す</button>
+</nav>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   データ（CSV の5行目以降をそのまま埋め込み）
+   ============================================================ */
+var DATA = [
+  {ja:"すみません、もう一度言ってもらえますか？", en:"Sorry, could you say that again?", tag:"01_聞き返し"},
+  {ja:"つまり〇〇ということですね？", en:"So you mean ○○, right?", tag:"01_聞き返し"},
+  {ja:"すみません、〇〇ってどういう意味ですか？", en:"Sorry, what does ○○ mean?", tag:"01_聞き返し"},
+  {ja:"すみません、聞き取れませんでした", en:"Sorry, I didn't catch that.", tag:"01_聞き返し"},
+  {ja:"もう少しゆっくり話してもらえますか？", en:"Could you speak a little slower, please?", tag:"01_聞き返し"},
+  {ja:"確認させてください", en:"Let me make sure I understand.", tag:"01_聞き返し"},
+  {ja:"念のため確認ですが、〇〇で合っていますか？", en:"Just to confirm, is it ○○?", tag:"01_聞き返し"},
+  {ja:"綴りを教えてもらえますか？", en:"Could you spell that for me?", tag:"01_聞き返し"},
+  {ja:"では始めましょう", en:"Let's get started.", tag:"02_会議"},
+  {ja:"本日はお集まりいただきありがとうございます", en:"Thank you for coming today.", tag:"02_会議"},
+  {ja:"最初の議題に移りましょう", en:"Let's move to the first item.", tag:"02_会議"},
+  {ja:"〇〇さん、お願いできますか？", en:"○○, could you start, please?", tag:"02_会議"},
+  {ja:"一つ質問があります", en:"I have a question.", tag:"02_会議"},
+  {ja:"一点よろしいですか？", en:"Can I say something?", tag:"02_会議"},
+  {ja:"私も同じ意見です", en:"I agree with you.", tag:"02_会議"},
+  {ja:"それについては確信が持てません", en:"I'm not sure about that.", tag:"02_会議"},
+  {ja:"少し考える時間をください", en:"Let me think about it.", tag:"02_会議"},
+  {ja:"後で確認して連絡します", en:"I'll check and get back to you.", tag:"02_会議"},
+  {ja:"画面を共有します", en:"Let me share my screen.", tag:"02_会議"},
+  {ja:"画面は見えていますか？", en:"Can you see my screen?", tag:"02_会議"},
+  {ja:"ミュートになっていますよ", en:"You're on mute.", tag:"02_会議"},
+  {ja:"声が聞こえません", en:"We can't hear you.", tag:"02_会議"},
+  {ja:"では今日はここまでにしましょう", en:"Let's stop here for today.", tag:"02_会議"},
+  {ja:"〇〇をお願いできますか？", en:"Could you ○○ for me?", tag:"03_依頼・確認"},
+  {ja:"〇〇をもらえますか？", en:"Can I have ○○?", tag:"03_依頼・確認"},
+  {ja:"〇〇したいのですが", en:"I'd like to ○○.", tag:"03_依頼・確認"},
+  {ja:"手伝ってもらえますか？", en:"Could you help me with this?", tag:"03_依頼・確認"},
+  {ja:"詳細を送ってもらえますか？", en:"Can you send me the details?", tag:"03_依頼・確認"},
+  {ja:"いつまでに必要ですか？", en:"When do you need it by?", tag:"03_依頼・確認"},
+  {ja:"金曜までに送ります", en:"I'll send it by Friday.", tag:"03_依頼・確認"},
+  {ja:"少し時間をもらえますか？", en:"Do you have a minute?", tag:"03_依頼・確認"},
+  {ja:"後で話せますか？", en:"Can we talk later?", tag:"03_依頼・確認"},
+  {ja:"問題ありません", en:"That's not a problem.", tag:"03_依頼・確認"},
+  {ja:"承知しました、やっておきます", en:"Sure, I'll do that.", tag:"03_依頼・確認"},
+  {ja:"すみません、今は手が離せません", en:"Sorry, I'm busy right now.", tag:"03_依頼・確認"},
+  {ja:"それはまだ終わっていません", en:"It's not finished yet.", tag:"03_依頼・確認"},
+  {ja:"ほぼ終わっています", en:"It's almost done.", tag:"03_依頼・確認"},
+  {ja:"はじめまして、〇〇です", en:"Nice to meet you. I'm ○○.", tag:"04_自己紹介"},
+  {ja:"お会いできて嬉しいです", en:"It's nice to meet you.", tag:"04_自己紹介"},
+  {ja:"日本から来ました", en:"I'm from Japan.", tag:"04_自己紹介"},
+  {ja:"マレーシアには8年住んでいます", en:"I've been in Malaysia for eight years.", tag:"04_自己紹介"},
+  {ja:"〇〇部で働いています", en:"I work in the ○○ department.", tag:"04_自己紹介"},
+  {ja:"〇〇を担当しています", en:"I'm in charge of ○○.", tag:"04_自己紹介"},
+  {ja:"お名前をもう一度いいですか？", en:"Sorry, what was your name again?", tag:"04_自己紹介"},
+  {ja:"どちらにお住まいですか？", en:"Where do you stay?", tag:"04_自己紹介"},
+  {ja:"お仕事は何をされていますか？", en:"What do you do?", tag:"04_自己紹介"},
+  {ja:"ここで働いてどのくらいですか？", en:"How long have you worked here?", tag:"04_自己紹介"},
+  {ja:"週末はどうでしたか？", en:"How was your weekend?", tag:"05_雑談"},
+  {ja:"最近どうですか？", en:"How's everything?", tag:"05_雑談"},
+  {ja:"〇〇についてどう思いますか？", en:"What do you think about ○○?", tag:"05_雑談"},
+  {ja:"あなたはどうですか？", en:"How about you?", tag:"05_雑談"},
+  {ja:"それはいいですね", en:"That's a good idea!", tag:"05_雑談"},
+  {ja:"本当ですか？", en:"Really?", tag:"05_雑談"},
+  {ja:"知りませんでした", en:"I didn't know that.", tag:"05_雑談"},
+  {ja:"面白いですね", en:"That's interesting.", tag:"05_雑談"},
+  {ja:"私もです", en:"Me too.", tag:"05_雑談"},
+  {ja:"〇〇が好きです", en:"I like ○○ a lot.", tag:"05_雑談"},
+  {ja:"あまり得意ではありません", en:"I'm not very good at it.", tag:"05_雑談"},
+  {ja:"また今度話しましょう", en:"Let's talk again soon.", tag:"05_雑談"},
+  {ja:"そろそろ行きますね", en:"I have to go now.", tag:"05_雑談"},
+  {ja:"お疲れさまでした、また明日", en:"See you tomorrow.", tag:"05_雑談"},
+  {ja:"おはようございます", en:"Good morning.", tag:"06_職場日常"},
+  {ja:"調子はどうですか？", en:"How are you doing?", tag:"06_職場日常"},
+  {ja:"ちょっといいですか？", en:"Excuse me, can I ask you something?", tag:"06_職場日常"},
+  {ja:"お待たせしてすみません", en:"Sorry to keep you waiting.", tag:"06_職場日常"},
+  {ja:"ありがとうございます、助かりました", en:"Thank you, that really helped.", tag:"06_職場日常"},
+  {ja:"どういたしまして", en:"You're welcome.", tag:"06_職場日常"},
+  {ja:"すみません、遅れます", en:"Sorry, I'll be late.", tag:"06_職場日常"},
+  {ja:"少々お待ちください", en:"Just a moment, please.", tag:"06_職場日常"},
+  {ja:"昼食に行きましょう", en:"Let's grab something to eat.", tag:"06_職場日常"},
+  {ja:"今日は在宅勤務です", en:"I'm working from home today.", tag:"06_職場日常"},
+  {ja:"明日休みを取ります", en:"I'm taking a day off tomorrow.", tag:"06_職場日常"},
+  {ja:"また後で", en:"See you later.", tag:"06_職場日常"}
+];
+DATA.forEach(function(d,i){ d.id = 'c' + ('00' + (i+1)).slice(-3); });
+
+var TAGS = [];
+DATA.forEach(function(d){ if(TAGS.indexOf(d.tag) < 0) TAGS.push(d.tag); });
+TAGS.sort();
+function tagLabel(t){ return t.replace(/^\d+_/, ''); }
+
+/* ============================================================
+   保存（localStorage）
+   ============================================================ */
+var PKEY = 'el72.progress.v1', SKEY = 'el72.settings.v1';
+
+function loadJSON(key, def){
+  try{
+    var s = localStorage.getItem(key);
+    if(!s) return def;
+    var o = JSON.parse(s);
+    return (o && typeof o === 'object') ? o : def;
+  }catch(e){ return def; }
+}
+function saveJSON(key, val){
+  try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){}
+}
+
+var progress = loadJSON(PKEY, {});
+var settings = loadJSON(SKEY, {});
+if(settings.rate !== 0.7 && settings.rate !== 1) settings.rate = 1;
+if(TAGS.indexOf(settings.tag) < 0) settings.tag = 'all';
+
+var EMPTY = { used:false, correct:0, wrong:0, last:null };
+// 書き込み用（無ければ作る）
+function rec(id){
+  if(!progress[id]) progress[id] = { used:false, correct:0, wrong:0, last:null };
+  return progress[id];
+}
+// 読み取り専用（無駄な空データを作らない）
+function peek(id){ return progress[id] || EMPTY; }
+function today(){
+  var d = new Date();
+  function p(n){ return (n<10?'0':'') + n; }
+  return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate());
+}
+function mark(id, correct){
+  var r = rec(id);
+  if(correct) r.correct++; else r.wrong++;
+  r.last = today();
+  saveJSON(PKEY, progress);
+}
+
+/* ============================================================
+   音声（Web Speech API）
+   ============================================================ */
+var speechOK = (typeof window.speechSynthesis !== 'undefined' &&
+                typeof window.SpeechSynthesisUtterance !== 'undefined');
+var voice = null, unlocked = false, voiceWarned = false;
+var noticeEl = document.getElementById('notice');
+
+function showNotice(msg){
+  noticeEl.textContent = msg;
+  noticeEl.hidden = false;
+}
+
+// 端末には「Bubbles」「Zarvox」等のネタ音声も混ざっているので、
+// 聞き取りやすい標準音声を優先して選ぶ
+var GOOD = /^(Daniel|Kate|Serena|Arthur|Martha|Samantha|Alex|Ava|Allison|Susan|Karen|Moira|Tessa|Google (UK|US) English|Microsoft )/i;
+var NOVELTY = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Junior|Kathy|Organ|Pipe Organ|Princess|Deranged|Hysterical|Superstar|Trinoids|Whisper|Wobble|Zarvox|Bruce|Fred|Ralph|Grandma|Grandpa|Eddy|Flo|Rocko|Sandy|Shelley|Reed)\b/i;
+
+function pickVoice(){
+  var vs;
+  try{ vs = window.speechSynthesis.getVoices() || []; }catch(e){ vs = []; }
+
+  function best(re){
+    var cand = vs.filter(function(v){ return re.test((v.lang || '').replace('_','-')); });
+    if(!cand.length) return null;
+    return cand.filter(function(v){ return GOOD.test(v.name || ''); })[0]
+        || cand.filter(function(v){ return v.default && !NOVELTY.test(v.name || ''); })[0]
+        || cand.filter(function(v){ return !NOVELTY.test(v.name || ''); })[0]
+        || cand[0];
+  }
+  return best(/^en-GB/i) || best(/^en-US/i) || best(/^en/i) || null;
+}
+
+function refreshVoice(){
+  if(!speechOK) return;
+  voice = pickVoice();
+  var list = [];
+  try{ list = window.speechSynthesis.getVoices() || []; }catch(e){}
+  // 音声リストが取得できているのに英語が1つも無い場合だけ警告する
+  if(!voice && list.length > 0 && !voiceWarned){
+    voiceWarned = true;
+    showNotice('英語の音声が見つかりませんでした。Androidの「設定 → 一般管理（またはシステム）→ テキスト読み上げの設定 → 音声データをインストール」で English を追加すると音が出ます。音以外の機能はそのまま使えます。');
+  }
+  if(voice && voiceWarned){ noticeEl.hidden = true; }
+}
+
+if(!speechOK){
+  showNotice('この端末（ブラウザ）は読み上げに対応していないため、音は再生されません。一覧・思い出す練習はそのまま使えます。');
+}else{
+  refreshVoice();
+  try{ window.speechSynthesis.onvoiceschanged = refreshVoice; }catch(e){}
+  setTimeout(refreshVoice, 500);
+  setTimeout(refreshVoice, 1500);
+}
+
+// iOS Safari 対策：最初のユーザー操作で無音の発話を1回流してロック解除する
+function unlock(){
+  if(unlocked || !speechOK) return;
+  unlocked = true;
+  try{
+    var u = new SpeechSynthesisUtterance(' ');
+    u.volume = 0; u.lang = 'en-GB'; u.rate = 1;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+  refreshVoice();
+}
+document.addEventListener('touchend', unlock, true);
+document.addEventListener('click', unlock, true);
+
+// 画面を消す / 別アプリに切り替えたときに読み上げを止める
+// （Android Chrome では途中で止めないと speaking 状態のまま固まり、次が鳴らなくなる）
+document.addEventListener('visibilitychange', function(){
+  if(document.hidden && speechOK){
+    try{ window.speechSynthesis.cancel(); }catch(e){}
+  }
+});
+
+// 「○○」は穴埋め用の記号なので、読み上げでは短い間（ま）に置き換える
+function speechText(en){
+  return String(en)
+    .replace(/[○〇]{1,3}/g, ', ')
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([,.?!])/g, '$1')
+    .replace(/,\s*([.?!])/g, '$1')
+    .replace(/,\s*,/g, ',')
+    .replace(/^[,\s]+/, '')
+    .trim();
+}
+
+function speak(en){
+  if(!speechOK) return;
+  var text = speechText(en);
+  if(!text) return;
+  try{
+    var u = new SpeechSynthesisUtterance(text);
+    if(voice) u.voice = voice;
+    u.lang = voice ? voice.lang : 'en-GB';
+    u.rate = settings.rate;
+    u.pitch = 1;
+    var sp = window.speechSynthesis;
+    try{ sp.resume(); }catch(e){}   // Android/Chrome で一時停止状態のまま固まることへの保険
+    if(sp.speaking || sp.pending){
+      sp.cancel();
+      setTimeout(function(){ try{ sp.speak(u); }catch(e){} }, 120);
+    }else{
+      sp.speak(u);
+    }
+  }catch(e){}
+}
+
+/* ---- 速度切り替え ---- */
+var btnSlow = document.getElementById('rate-slow'),
+    btnNormal = document.getElementById('rate-normal');
+function renderRate(){
+  btnSlow.setAttribute('aria-pressed', settings.rate === 0.7 ? 'true' : 'false');
+  btnNormal.setAttribute('aria-pressed', settings.rate === 1 ? 'true' : 'false');
+}
+function setRate(r){ settings.rate = r; saveJSON(SKEY, settings); renderRate(); }
+btnSlow.addEventListener('click', function(){ setRate(0.7); });
+btnNormal.addEventListener('click', function(){ setRate(1); });
+renderRate();
+
+/* ============================================================
+   タグ絞り込み
+   ============================================================ */
+function filtered(){
+  if(settings.tag === 'all') return DATA.slice();
+  return DATA.filter(function(d){ return d.tag === settings.tag; });
+}
+
+var tagbars = [].slice.call(document.querySelectorAll('[data-tagbar]'));
+tagbars.forEach(function(bar){
+  var html = '<button type="button" data-tag="all">すべて</button>';
+  TAGS.forEach(function(t){
+    html += '<button type="button" data-tag="' + t + '">' + tagLabel(t) + '</button>';
+  });
+  bar.innerHTML = html;
+  bar.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-tag]');
+    if(!b) return;
+    if(settings.tag === b.getAttribute('data-tag')) return;
+    settings.tag = b.getAttribute('data-tag');
+    saveJSON(SKEY, settings);
+    renderTagbars();
+    renderList();
+    startSession('listen');
+    startSession('recall');
+  });
+});
+function renderTagbars(){
+  tagbars.forEach(function(bar){
+    [].slice.call(bar.querySelectorAll('button')).forEach(function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-tag') === settings.tag ? 'true' : 'false');
+    });
+  });
+}
+
+/* ============================================================
+   モード1：一覧
+   ============================================================ */
+var listEl = document.getElementById('list'),
+    countEl = document.getElementById('list-count'),
+    searchEl = document.getElementById('search');
+
+function esc(s){
+  return String(s).replace(/[&<>"]/g, function(c){
+    return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c];
+  });
+}
+
+function renderList(){
+  var q = searchEl.value.trim().toLowerCase();
+  var items = filtered().filter(function(d){
+    if(!q) return true;
+    return d.ja.toLowerCase().indexOf(q) >= 0 || d.en.toLowerCase().indexOf(q) >= 0;
+  });
+
+  countEl.textContent = items.length + ' 件';
+
+  if(!items.length){
+    listEl.innerHTML = '<div class="empty">見つかりませんでした</div>';
+    return;
+  }
+
+  var html = '';
+  items.forEach(function(d){
+    var r = peek(d.id);
+    var meta = [];
+    if(r.used) meta.push('<span class="on">✅ 使った</span>');
+    if(r.wrong) meta.push('<span>✗ ' + r.wrong + '回</span>');
+    if(r.last) meta.push('<span>' + r.last + '</span>');
+    html +=
+      '<div class="row">' +
+        '<div class="row-main">' +
+          '<div class="ja">' + esc(d.ja) + '</div>' +
+          '<div class="en">' + esc(d.en) + '</div>' +
+          (meta.length ? '<div class="meta">' + meta.join('') + '</div>' : '') +
+        '</div>' +
+        '<div class="row-actions">' +
+          '<button type="button" class="iconbtn" data-speak="' + d.id + '" aria-label="読み上げ">🔊</button>' +
+          '<button type="button" class="iconbtn" data-used="' + d.id + '" aria-label="使った" aria-pressed="' + (r.used ? 'true' : 'false') + '">✅</button>' +
+        '</div>' +
+      '</div>';
+  });
+  listEl.innerHTML = html;
+}
+
+listEl.addEventListener('click', function(e){
+  var sp = e.target.closest('[data-speak]');
+  if(sp){ speak(byId(sp.getAttribute('data-speak')).en); return; }
+  var us = e.target.closest('[data-used]');
+  if(us){
+    var r = rec(us.getAttribute('data-used'));
+    r.used = !r.used;
+    saveJSON(PKEY, progress);
+    renderList();
+  }
+});
+searchEl.addEventListener('input', renderList);
+
+function byId(id){
+  for(var i=0;i<DATA.length;i++){ if(DATA[i].id === id) return DATA[i]; }
+  return null;
+}
+
+/* ============================================================
+   モード2・3：練習セッション
+   ============================================================ */
+function shuffle(a){
+  for(var i=a.length-1;i>0;i--){
+    var j = Math.floor(Math.random() * (i+1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+var sessions = { listen:null, recall:null };
+
+var UI = {
+  listen: {
+    play:   document.getElementById('listen-play'),
+    done:   document.getElementById('listen-done'),
+    empty:  document.getElementById('listen-empty'),
+    left:   document.getElementById('listen-left'),
+    summary:document.getElementById('listen-summary')
+  },
+  recall: {
+    play:   document.getElementById('recall-play'),
+    done:   document.getElementById('recall-done'),
+    empty:  document.getElementById('recall-empty'),
+    left:   document.getElementById('recall-left'),
+    summary:document.getElementById('recall-summary')
+  }
+};
+
+function startSession(mode){
+  var cards = filtered();
+  sessions[mode] = {
+    queue: shuffle(cards.map(function(d){ return d.id; })),
+    cur: null,
+    revealed: false,   // モード2：答えを出したか
+    shown: false,      // モード3：答えを見たか
+    ok: 0,
+    ng: 0
+  };
+  nextCard(mode, false);
+}
+
+function nextCard(mode, autoSpeak){
+  var s = sessions[mode];
+  s.cur = s.queue.shift() || null;
+  s.revealed = false;
+  s.shown = false;
+  if(mode === 'listen') renderListen(autoSpeak);
+  else renderRecall();
+}
+
+function answer(mode, correct){
+  var s = sessions[mode];
+  if(!s || !s.cur || s.revealed) return;
+  s.revealed = true;
+  mark(s.cur, correct);
+  if(correct) s.ok++; else { s.ng++; s.queue.push(s.cur); }  // 不正解はセッション最後に再登場
+  if(mode === 'listen') renderListen(false);
+  else renderRecall();
+}
+
+function leftCount(mode){
+  var s = sessions[mode];
+  var answered = (mode === 'listen') ? s.revealed : s.shown;
+  return s.queue.length + ((s.cur && !answered) ? 1 : 0);
+}
+
+function updateShell(mode){
+  var s = sessions[mode], u = UI[mode];
+  var hasCards = filtered().length > 0;
+  u.empty.hidden = hasCards;
+  u.play.hidden = !hasCards || !s.cur;
+  u.done.hidden = !hasCards || !!s.cur;
+  if(!s.cur && hasCards){
+    u.summary.textContent = '正解 ' + s.ok + ' 回 ／ 間違い ' + s.ng + ' 回';
+  }
+  u.left.textContent = leftCount(mode);
+}
+
+/* ---- モード2：リスニング ---- */
+var lHint = document.getElementById('listen-hint'),
+    lAns  = document.getElementById('listen-answer'),
+    lEn   = document.getElementById('listen-en'),
+    lJa   = document.getElementById('listen-ja'),
+    lQ    = document.getElementById('listen-q'),
+    lNext = document.getElementById('listen-next');
+
+function renderListen(autoSpeak){
+  var s = sessions.listen;
+  updateShell('listen');
+  if(!s.cur) return;
+  var d = byId(s.cur);
+  lEn.textContent = d.en;
+  lJa.textContent = d.ja;
+  lHint.hidden = s.revealed;
+  lAns.hidden = !s.revealed;
+  lQ.hidden = s.revealed;
+  lNext.hidden = !s.revealed;
+  if(autoSpeak) speak(d.en);
+}
+
+lQ.addEventListener('click', function(e){
+  var b = e.target.closest('[data-ans]');
+  if(b) answer('listen', b.getAttribute('data-ans') === 'ok');
+});
+lNext.addEventListener('click', function(){ nextCard('listen', true); });
+document.getElementById('listen-replay').addEventListener('click', function(){
+  var s = sessions.listen;
+  if(s && s.cur) speak(byId(s.cur).en);
+});
+
+/* ---- モード3：思い出す ---- */
+var rJa   = document.getElementById('recall-ja'),
+    rAns  = document.getElementById('recall-answer'),
+    rEn   = document.getElementById('recall-en'),
+    rShow = document.getElementById('recall-reveal'),
+    rRep  = document.getElementById('recall-replay'),
+    rQ    = document.getElementById('recall-q');
+
+function renderRecall(){
+  var s = sessions.recall;
+  updateShell('recall');
+  if(!s.cur) return;
+  var d = byId(s.cur);
+  rJa.textContent = d.ja;
+  rEn.textContent = d.en;
+  rAns.hidden = !s.shown;
+  rShow.hidden = !!s.shown;
+  rRep.hidden = !s.shown;
+  rQ.hidden = !s.shown;
+}
+
+rShow.addEventListener('click', function(){
+  var s = sessions.recall;
+  if(!s || !s.cur || s.shown) return;
+  s.shown = true;
+  renderRecall();
+  speak(byId(s.cur).en);   // 答えと同時に自動再生
+});
+rRep.addEventListener('click', function(){
+  var s = sessions.recall;
+  if(s && s.cur) speak(byId(s.cur).en);
+});
+rQ.addEventListener('click', function(e){
+  var b = e.target.closest('[data-ans]');
+  if(!b) return;
+  var s = sessions.recall;
+  if(!s || !s.cur) return;
+  mark(s.cur, b.getAttribute('data-ans') === 'ok');
+  if(b.getAttribute('data-ans') === 'ok') s.ok++;
+  else { s.ng++; s.queue.push(s.cur); }
+  s.shown = false;
+  nextCard('recall', false);
+});
+
+[].slice.call(document.querySelectorAll('[data-restart]')).forEach(function(b){
+  b.addEventListener('click', function(){
+    var mode = b.getAttribute('data-restart');
+    startSession(mode);
+    if(mode === 'listen'){
+      var s = sessions.listen;
+      if(s.cur) speak(byId(s.cur).en);
+    }
+  });
+});
+
+/* ============================================================
+   画面切り替え
+   ============================================================ */
+var views = {
+  list:   document.getElementById('view-list'),
+  listen: document.getElementById('view-listen'),
+  recall: document.getElementById('view-recall')
+};
+var navBtns = [].slice.call(document.querySelectorAll('nav button[data-view]'));
+
+var currentView = null;
+
+// Android の「戻る」で前の画面に戻れるようにする（押すたびにアプリが閉じるのを防ぐ）
+function show(name, fromHistory){
+  if(name === currentView) return;
+  if(!fromHistory){
+    try{
+      if(currentView === null) history.replaceState({ view:name }, '', '#' + name);
+      else history.pushState({ view:name }, '', '#' + name);
+    }catch(e){}
+  }
+  currentView = name;
+  Object.keys(views).forEach(function(k){ views[k].hidden = (k !== name); });
+  navBtns.forEach(function(b){
+    b.setAttribute('aria-pressed', b.getAttribute('data-view') === name ? 'true' : 'false');
+  });
+  window.scrollTo(0, 0);
+  try{ if(speechOK) window.speechSynthesis.cancel(); }catch(e){}
+  if(name === 'list') renderList();
+  if(name === 'listen'){
+    renderListen(false);
+    var s = sessions.listen;
+    if(s && s.cur) speak(byId(s.cur).en);   // 入室時に今のカードを再生
+  }
+  if(name === 'recall') renderRecall();
+}
+navBtns.forEach(function(b){
+  b.addEventListener('click', function(){ show(b.getAttribute('data-view')); });
+});
+
+window.addEventListener('popstate', function(e){
+  var name = (e.state && e.state.view) || (location.hash || '').replace('#','') || 'list';
+  if(!views[name]) name = 'list';
+  show(name, true);
+});
+
+/* ============================================================
+   起動
+   ============================================================ */
+renderTagbars();
+renderList();
+startSession('listen');
+startSession('recall');
+
+// リロードしても直前のモードに戻る（音は最初のタップまで鳴らない）
+var startView = (location.hash || '').replace('#','');
+show(views[startView] ? startView : 'list');
+
+})();
+</script>
